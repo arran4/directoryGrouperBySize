@@ -8,6 +8,15 @@ specified size.
 
 Pre-built binaries are available on the
 [releases page](https://github.com/arran4/directoryGrouperBySize/releases).
+Linux packages are also attached to releases. Stable releases generated
+with Pull Packager additionally carry package definitions for Homebrew, Arch,
+Nix, Scoop, WinGet, Chocolatey and Gentoo. Package-manager availability depends
+on the receiving repository; the release downloads remain the direct option.
+The command is still named `directoryGrouperBySize`; recipe identities use
+`directorygrouperbysize` (Gentoo `app-misc/directorygrouperbysize-bin`).
+The generated recipes select AMD64 and ARM64 archives; Linux ARMv6/ARMv7
+downloads remain available directly.
+
 To build from source you will need Go 1.22 or newer:
 
 ```bash

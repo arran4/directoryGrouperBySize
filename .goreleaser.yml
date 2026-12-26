@@ -26,15 +26,18 @@ builds:
       - 7
 archives:
   -
+    formats: [tar.gz]
     format_overrides:
       - goos: windows
-        format: zip
+        formats: [zip]
     files:
+      - LICENSE
+      - README.md
       - man/directoryGrouperBySize.1
 checksum:
   name_template: 'checksums.txt'
 snapshot:
-  name_template: "{{ .Tag }}-next"
+  version_template: "{{ .Version }}-next"
 changelog:
   sort: asc
   filters:
@@ -44,9 +47,9 @@ changelog:
 nfpms:
   -
     vendor: Ubels Software Development
-    homepage: https://github.com/arran4/
+    homepage: https://github.com/arran4/directoryGrouperBySize
     maintainer: Arran Ubels <arran@ubels.com.au>
-    description: NA
+    description: Group directory listings into sets that fit fixed-size storage
     license: MIT
     formats:
       - apk
@@ -60,3 +63,7 @@ nfpms:
     contents:
       - src: man/directoryGrouperBySize.1
         dst: /usr/share/man/man1/directoryGrouperBySize.1
+
+release:
+  draft: true
+  prerelease: auto
