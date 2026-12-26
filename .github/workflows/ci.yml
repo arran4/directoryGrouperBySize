@@ -217,6 +217,12 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+      - name: Check GoReleaser configuration
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          distribution: goreleaser
+          version: latest
+          args: check
       - run: go build -o directoryGrouperBySize ./cmd/directoryGrouperBySize
       - uses: actions/upload-artifact@v7
         with:
@@ -359,8 +365,11 @@ jobs:
   publisher:
     name: Release Publisher
     needs: [route, release-ready]
-    if: ${{ needs.route.outputs.run_publisher == 'true' && needs.release-ready.result == 'success' }}
+    if: ${{ needs.route.outputs.run_publisher == 'true' && needs.release-ready.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-publish-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -373,13 +382,18 @@ jobs:
       - name: Determine GoReleaser Args
         id: args
         env:
-          GITHUB_REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" == refs/tags/*-test* || "$GITHUB_REF" == refs/tags/test-* ]]; then
-             echo "args=release --snapshot --clean" >> "$GITHUB_OUTPUT"
+          if [[ "$TAG" == *-test* || "$TAG" == test-* ]]; then
+            echo "args=release --snapshot --clean" >> "$GITHUB_OUTPUT"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-             echo "args=release --clean" >> "$GITHUB_OUTPUT"
+            echo "args=release --clean" >> "$GITHUB_OUTPUT"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "stable=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
       - name: Run GoReleaser (Sole Release Owner)
         uses: goreleaser/goreleaser-action@v7
@@ -389,3 +403,22 @@ jobs:
           args: ${{ steps.args.outputs.args }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attach package definitions
+        if: steps.args.outputs.stable == 'true'
+        uses: arran4/pull-packager@latest
+        with:
+          mode: release
+          tag: ${{ github.ref_name }}
+          upload: 'true'
+      - name: Publish verified draft
+        if: steps.args.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          STABLE: ${{ steps.args.outputs.stable }}
+        run: |
+          set -euo pipefail
+          if [[ "$STABLE" == true ]]; then
+            test -s candidate/pull-packager-index.json
+          fi
+          gh release edit "$TAG" --draft=false

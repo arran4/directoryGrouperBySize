@@ -1,0 +1,21 @@
+-- config.json --
+{
+  "name": "directoryGrouperBySize",
+  "description": "Group directory listings into sets that fit fixed-size storage",
+  "homepage": "https://github.com/arran4/directoryGrouperBySize",
+  "license": "MIT",
+  "targets": {
+    "cask-binary": { "id": "directorygrouperbysize" },
+    "arch-binary": { "id": "directorygrouperbysize" },
+    "nix-binary": { "id": "directorygrouperbysize" },
+    "scoop-binary": { "id": "directorygrouperbysize" },
+    "winget-binary": { "id": "arran4.directoryGrouperBySize" },
+    "chocolatey-binary": { "id": "directorygrouperbysize" },
+    "ebuild-binary": {
+      "id": "directorygrouperbysize-bin",
+      "category": "app-misc",
+      "arm-variant": "ignore",
+      "dodoc": ["README.md", "LICENSE"]
+    }
+  }
+}
